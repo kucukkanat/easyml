@@ -4,6 +4,7 @@
 
 /* Local syntax highlighting, matching the playground palette. */
 pre[data-lang]{color:#e0e4f0}.tok-keyword{color:#c4a7ff}.tok-string{color:#a7e3a1}.tok-number{color:#f5bd89}.tok-comment{color:#929bb1;font-style:italic}.tok-property{color:#8ed8f8}.tok-function{color:#82b5ff}.tok-operator{color:#f2a9ce}.tok-command{color:#82b5ff}.tok-punctuation{color:#b0b8d0}
+.output-label{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#a7e3a1;font-size:12px;font-weight:650;margin:20px 0 -7px}.output-label small{font-weight:400;color:var(--muted)}.output-label+.code{border-left:3px solid #609e79}.console-output{background:#101a19}
 </style></head><body><header><nav class="nav" aria-label="Main"><a class="brand" href="../">◈ easy.ml</a><div class="links"><a href="../">Playground</a><a href="./" aria-current="page">Docs</a><a href="https://github.com/kucukkanat/easyml">GitHub ↗</a></div></nav></header><div class="layout"><aside aria-label="On this page"><div class="eyebrow">Decision SDK / v0.2</div><a href="#quickstart">Quickstart</a><a href="#schema">Define a schema</a><a href="#train">Training</a><a href="#predict">Inference</a><a href="#evaluate">Evaluation</a><a href="#export">Export and import</a><a href="#models">Base models</a><a href="#architecture">Architecture</a><a href="#legacy">Legacy API</a><a href="#limits">Limitations</a></aside><main><div class="eyebrow">Developer documentation / v0.2</div><h1>Define. Teach.<br>Decide locally.</h1><p class="lead">One typed schema and one answer format for training, evaluation and inference. Five interchangeable frozen encoders. No API key.</p><div class="cards"><a class="card" href="../"><b>Open Decision Studio ↗</b><span>Train on three sample datasets or bring your own.</span></a><a class="card" href="#quickstart"><b>Start building ↓</b><span>From schema to predictions.</span></a></div>
 <h2 id="quickstart">01. Quickstart</h2><p>Clone the repository; the package is not yet published to npm.</p><pre data-lang="shell">git clone https://github.com/kucukkanat/easyml.git
 cd easyml
@@ -44,7 +45,16 @@ await model.train([
 ]);
 
 const result = await model.predict({ state: 'Find Sarah' });
-console.log(result.answers);</pre><div class="note">Two examples illustrate the interface, not sufficient accuracy. Train on varied positive and negative examples and evaluate on unseen states.</div>
+console.log(result.answers);</pre><div class="output-label"><span>↳ Example console output</span><small>Illustrative · actual values vary</small></div><pre class="console-output" data-lang="json">{
+  "intent": "search",
+  "destructive": false,
+  "risk": "none",
+  "entities": {
+    "person": [
+      "Sarah"
+    ]
+  }
+}</pre><div class="note">Two examples illustrate the interface, not sufficient accuracy. Train on varied positive and negative examples and evaluate on unseen states.</div>
 <h2 id="schema">02. Define a schema</h2><div class="tablewrap"><table><thead><tr><th>Primitive</th><th>Answer type</th><th>Definition</th></tr></thead><tbody><tr><td>choice</td><td>Option key</td><td>Question and named descriptions</td></tr><tr><td>noul</td><td>boolean</td><td>Yes/no question</td></tr><tr><td>score</td><td>Scale label</td><td>Ordered labels</td></tr><tr><td>extract</td><td>Entity map of string arrays</td><td>Named entity descriptions</td></tr><tr><td>rank</td><td>Ordered option keys</td><td>Question and named descriptions</td></tr></tbody></table></div><pre data-lang="typescript">import { define, rank } from './src/index';
 
 const routing = define({
@@ -53,7 +63,8 @@ const routing = define({
     wiki: 'Search documentation'
   })
 });</pre><p>TypeScript infers the expected answers from the schema. JSON schemas are accepted by the studio; runtime validation rejects unknown question kinds or invalid options.</p>
-<h2 id="train">03. Teach the model</h2><pre data-lang="typescript">await model.train([
+<h2 id="train">03. Teach the model</h2><pre data-lang="typescript">const partial = await EasyML.create({ base: 'bert-mini', schema });
+await partial.train([
   { state: 'Delete old tickets', answers: { destructive: true } },
   { state: 'Find tickets', answers: { destructive: false } }
 ], {
@@ -61,7 +72,11 @@ const routing = define({
   learningRate: 0.05,
   validationSplit: 0,
   onProgress: event => console.log(event)
-});</pre><p>Omit unanswered questions. For an answered extraction question, omitted entity types mean no entities of those types. Provide exact case-sensitive strings aligned with whitespace-delimited tokens, up to five words per span. Repeated matches are all annotated by default; optional sample.spans entries disambiguate exact UTF-16 offsets.</p><pre data-lang="typescript">const sample = {
+});</pre><div class="output-label"><span>↳ Example console output</span><small>Illustrative · actual values vary</small></div><pre class="console-output" data-lang="typescript">{ "phase": "encoding", "epoch": 0, "loss": 0, "processed": 1, "total": 2 }
+{ "phase": "encoding", "epoch": 0, "loss": 0, "processed": 2, "total": 2 }
+{ "phase": "training", "epoch": 1, "loss": 0.6931 }
+…
+{ "phase": "training", "epoch": 30, "loss": 0.3218 }</pre><p>Omit unanswered questions. For an answered extraction question, omitted entity types mean no entities of those types. Provide exact case-sensitive strings aligned with whitespace-delimited tokens, up to five words per span. Repeated matches are all annotated by default; optional sample.spans entries disambiguate exact UTF-16 offsets.</p><pre data-lang="typescript">const sample = {
   state: 'Find Alice and Alice',
   answers: { entities: { person: ['Alice'] } },
   spans: { entities: [{ type: 'person', start: 5, end: 10 }] }
@@ -71,20 +86,181 @@ const routing = define({
 });
 console.log(result.answers);
 console.log(result.details);
-console.log(result.latency);</pre><p>The same schema determines answer types. Details expose candidate scores or entity spans and identify whether a trained head or similarity baseline was used. Latency is milliseconds. Scores are not calibrated probabilities. An optional schema override accepts runtime questions; generalization is experimental. Untrained heads fall back to cosine similarity and must not be used as reliable decision makers.</p>
+console.log(result.latency);</pre><div class="output-label"><span>↳ Example console output</span><small>Illustrative · actual values vary</small></div><pre class="console-output" data-lang="typescript">// result.answers
+{
+  "intent": "delete",
+  "destructive": true,
+  "risk": "high",
+  "entities": {}
+}
+
+// result.details (candidate scores and entity spans)
+{
+  "intent": {
+    "method": "trained",
+    "candidates": [
+      {
+        "label": "delete",
+        "score": 0.87
+      },
+      {
+        "label": "search",
+        "score": 0.19
+      }
+    ]
+  },
+  "destructive": {
+    "method": "trained",
+    "candidates": [
+      {
+        "label": "true",
+        "score": 0.81
+      },
+      {
+        "label": "false",
+        "score": 0.24
+      }
+    ]
+  },
+  "risk": {
+    "method": "trained",
+    "candidates": [
+      {
+        "label": "high",
+        "score": 0.79
+      },
+      {
+        "label": "low",
+        "score": 0.57
+      },
+      {
+        "label": "none",
+        "score": 0.22
+      }
+    ]
+  },
+  "entities": {
+    "method": "trained",
+    "spans": []
+  }
+}
+
+// result.latency (milliseconds)
+24.8</pre><p>The same schema determines answer types. Details expose candidate scores or entity spans and identify whether a trained head or similarity baseline was used. Latency is milliseconds. Scores are not calibrated probabilities. An optional schema override accepts runtime questions; generalization is experimental. Untrained heads fall back to cosine similarity and must not be used as reliable decision makers.</p>
 <h2 id="evaluate">05. Evaluate</h2><pre data-lang="typescript">const report = await model.evaluate(testData);
-console.log(report.metrics);</pre><p>Use the same sample format on held-out data. The report includes exact-answer accuracy per question and micro entity-text F1 for extraction. Ranking accuracy is exact-order accuracy. A validation split returns a report after training.</p>
+console.log(report.metrics);</pre><div class="output-label"><span>↳ Example console output</span><small>Illustrative · actual values vary</small></div><pre class="console-output" data-lang="json">{
+  "intent": {
+    "accuracy": 0.9,
+    "samples": 10
+  },
+  "destructive": {
+    "accuracy": 0.8,
+    "samples": 10
+  },
+  "risk": {
+    "accuracy": 0.7,
+    "samples": 10
+  },
+  "entities": {
+    "accuracy": 0.8,
+    "f1": 0.85,
+    "samples": 10
+  }
+}</pre><p>Use the same sample format on held-out data. The report includes exact-answer accuracy per question and micro entity-text F1 for extraction. Ranking accuracy is exact-order accuracy. A validation split returns a report after training.</p>
 <h2 id="export">06. Export and import</h2><pre data-lang="typescript">import { DecisionModel } from './src/index';
 
 const json = model.export();
 const restored = await DecisionModel.load&lt;typeof schema&gt;(json, 'auto');
-console.log(await restored.predict({ state: 'Find Alice' }));</pre><p>Version 2 artifacts contain the schema, decision and entity weights, base model identifier, precision and training metadata. Base weights are downloaded separately. Restore with the original precision and encoder; checkpoint revisions are not pinned yet. The optional encoder argument supports custom encoders. Use trusted artifacts only.</p>
+console.log(await restored.predict({ state: 'Find Alice' }));</pre><div class="output-label"><span>↳ Example console output</span><small>Illustrative · actual values vary</small></div><pre class="console-output" data-lang="json">{
+  "answers": {
+    "intent": "search",
+    "destructive": false,
+    "risk": "none",
+    "entities": {
+      "person": [
+        "Alice"
+      ]
+    }
+  },
+  "details": {
+    "intent": {
+      "method": "trained",
+      "candidates": [
+        {
+          "label": "search",
+          "score": 0.84
+        },
+        {
+          "label": "delete",
+          "score": 0.17
+        }
+      ]
+    },
+    "destructive": {
+      "method": "trained",
+      "candidates": [
+        {
+          "label": "false",
+          "score": 0.82
+        },
+        {
+          "label": "true",
+          "score": 0.21
+        }
+      ]
+    },
+    "risk": {
+      "method": "trained",
+      "candidates": [
+        {
+          "label": "none",
+          "score": 0.78
+        },
+        {
+          "label": "low",
+          "score": 0.55
+        },
+        {
+          "label": "high",
+          "score": 0.2
+        }
+      ]
+    },
+    "entities": {
+      "method": "trained",
+      "spans": [
+        {
+          "type": "person",
+          "start": 5,
+          "end": 10,
+          "text": "Alice",
+          "score": 0.86
+        }
+      ]
+    }
+  },
+  "latency": 23.4
+}</pre><p>Version 2 artifacts contain the schema, decision and entity weights, base model identifier, precision and training metadata. Base weights are downloaded separately. Restore with the original precision and encoder; checkpoint revisions are not pinned yet. The optional encoder argument supports custom encoders. Use trusted artifacts only.</p>
 <h2 id="models">07. Base models</h2><div class="tablewrap"><table><thead><tr><th>Preset</th><th>Approx. parameters</th></tr></thead><tbody><tr><td>bert-tiny</td><td>4.4M</td></tr><tr><td>bert-mini</td><td>11.3M</td></tr><tr><td>minilm</td><td>22.7M</td></tr><tr><td>bert-small</td><td>29M</td></tr><tr><td>distilbert</td><td>66M</td></tr></tbody></table></div><p>WASM requests q8 weights, WebGPU fp32. Auto attempts WebGPU when exposed and falls back to WASM if initialization fails. Checkpoint availability and real-device support are not comprehensively verified. Try MiniLM or a different preset if loading fails.</p>
 <h2 id="architecture">08. Architecture</h2><div class="note">State + question/candidate → frozen encoder → concatenated embeddings, elementwise product, absolute difference and cosine → learned logistic compatibility head. Entity candidates use the same feature construction with a separate learned span head.</div><p>Choice and binary decisions use binary cross-entropy over candidates. Ordered scores and rankings use soft targets based on distance or position, with the same weighted logistic objective. Entity spans use positive and negative labels. No transformer fine-tuning is performed. The encoder features are computed before head optimization; training yields between epochs.</p>
 <h2 id="legacy">09. Legacy API</h2><p>Existing version 1 applications retain the old constructor, offset-based train and parse methods, classify/extract similarity helpers and EasyML.load. New decision models use EasyML.create and DecisionModel.load (or EasyML.loadDecision). The two artifact versions are not interchangeable.</p><pre data-lang="typescript">const legacy = new EasyML(await createEncoder('bert-mini'), 'bert-mini');
 await legacy.train([{ text: 'Find Alice', intent: 'search',
   entities: [{ type: 'person', start: 5, end: 10 }] }]);
-console.log(await legacy.parse('Find Alice'));</pre>
+console.log(await legacy.parse('Find Alice'));</pre><div class="output-label"><span>↳ Example console output</span><small>Illustrative · actual values vary</small></div><pre class="console-output" data-lang="json">{
+  "intent": {
+    "label": "search",
+    "score": 1
+  },
+  "entities": [
+    {
+      "type": "person",
+      "start": 5,
+      "end": 10,
+      "text": "Alice",
+      "score": 0.8
+    }
+  ]
+}</pre>
 <h2 id="limits">10. Limitations</h2><p>Experimental English-first SDK. No calibrated confidence or abstention, no full encoder fine-tuning, no worker isolation, no IndexedDB artifact persistence, no CSV support, no pretrained decision head, no batch-size option. The studio uses editable JSON rather than a generated annotation form. The learned compatibility model is a baseline, not proven equivalent to Jev. Do not use predictions for authorization. Synthetic samples are not benchmarks.</p><footer>easy.ml · MIT · <a href="https://github.com/kucukkanat/easyml/issues">Report an issue</a> · <a href="../">Back to studio</a></footer></main></div><script>
 document.querySelectorAll('pre[data-lang]').forEach(pre=>{const box=document.createElement('div');box.className='code';const bar=document.createElement('div');bar.className='bar';const lang=document.createElement('span');lang.textContent=pre.dataset.lang;const btn=document.createElement('button');btn.type='button';btn.textContent='Copy';btn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(pre.textContent);btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy',1500)}catch{btn.textContent='Copy unavailable'}});bar.append(lang,btn);pre.before(box);box.append(bar,pre)});
 
