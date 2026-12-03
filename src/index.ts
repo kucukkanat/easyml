@@ -1,3 +1,5 @@
+import {DecisionModel} from './decision';
+export * from './decision';
 import { AutoTokenizer, AutoModel } from '@huggingface/transformers';
 export const models = {
  'bert-tiny':'onnx-community/bert-tiny-ONNX', 'bert-mini':'onnx-community/bert-mini-ONNX', 'minilm':'Xenova/all-MiniLM-L6-v2', 'bert-small':'onnx-community/bert-small-ONNX', 'distilbert':'Xenova/distilbert-base-uncased'
@@ -21,7 +23,10 @@ export function scores(h:Head,x:Vector){const z=h.weights.map((w,i)=>dot(w,x)+h.
 export function fit(rows:{x:Vector;y:string}[],epochs=20,lr=.2,onEpoch?:(epoch:number,loss:number)=>void):Head{if(!rows.length)throw Error('Empty training rows');const labels=[...new Set(rows.map(r=>r.y))];const h={labels,weights:labels.map(()=>rows[0].x.map(()=>0)),bias:labels.map(()=>0)};for(let epoch=0;epoch<epochs;epoch++){let loss=0;for(const r of rows){const p=scores(h,r.x),y=labels.indexOf(r.y);loss-=Math.log(Math.max(p[y],1e-12));for(let j=0;j<labels.length;j++){const g=p[j]-(j===y?1:0);h.bias[j]-=lr*g;for(let k=0;k<r.x.length;k++)h.weights[j][k]-=lr*g*r.x[k]}}onEpoch?.(epoch+1,loss/rows.length)}return h}
 function best(h:Head,x:Vector){const p=scores(h,x);const i=p.indexOf(Math.max(...p));return {label:h.labels[i],score:p[i]}}
 export type Artifact={version:1;model:ModelName;intent:Head;entity:Head};
-export class EasyML{constructor(public encoder:Encoder,public model:ModelName,public artifact?:Artifact){}
+export class EasyML{
+ static create=DecisionModel.create;
+ static loadDecision=DecisionModel.load;
+constructor(public encoder:Encoder,public model:ModelName,public artifact?:Artifact){}
  async train(data:Example[],opts:{epochs?:number;learningRate?:number;progress?:(message:string)=>void}={}){validate(data);const intents: {x:Vector;y:string}[]=[],entities: {x:Vector;y:string}[]=[];for(const [i,e] of data.entries()){const f=await this.encoder.encode(e.text);intents.push({x:f.vector,y:e.intent});for(const t of f.tokens){const a=e.entities.find(a=>t.start>=a.start&&t.end<=a.end);entities.push({x:t.vector,y:a?(t.start===a.start?'B:':'I:')+a.type:'O'})}opts.progress?.(`Encoded ${i+1}/${data.length}`)}const fitHead=(r:typeof intents,n:string)=>fit(r,opts.epochs,opts.learningRate,(ep,l)=>opts.progress?.(`${n} epoch ${ep}: loss ${l.toFixed(4)}`));return this.artifact={version:1,model:this.model,intent:fitHead(intents,'Intent'),entity:fitHead(entities,'Entity')}}
  async parse(text:string){if(!this.artifact)throw Error('Train or import a model first');const f=await this.encoder.encode(text);const intent=best(this.artifact.intent,f.vector);const entities:(Entity&{text:string;score:number})[]=[];let active=false;for(const t of f.tokens){const p=best(this.artifact.entity,t.vector);if(p.label==='O'){active=false;continue}const type=p.label.slice(2);const last=entities.at(-1);if(active&&p.label.startsWith('I:')&&last?.type===type){last.end=t.end;last.text=text.slice(last.start,last.end);last.score=Math.min(last.score,p.score)}else entities.push({type,start:t.start,end:t.end,text:text.slice(t.start,t.end),score:p.score});active=true}return {intent,entities}}
  async classify(text:string,schema:Record<string,string>){const q=(await this.encoder.encode(text)).vector;return Promise.all(Object.entries(schema).map(async ([label,description])=>({label,score:dot(q,(await this.encoder.encode(description)).vector)}))).then(x=>x.sort((a,b)=>b.score-a.score))}
