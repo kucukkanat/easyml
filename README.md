@@ -2,6 +2,10 @@
 
 Experimental TypeScript-first browser ML framework, starting with intent and entity recognition. Real softmax heads trained via SGD over frozen transformer features. No training data upload. Encoder weights are downloaded from Hugging Face.
 
+## Documentation
+
+[Developer documentation](https://kucukkanat.github.io/easyml/docs/) · [Interactive playground](https://kucukkanat.github.io/easyml/)
+
 ## Run
 
 ```sh
