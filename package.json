@@ -1,0 +1,1 @@
+{"name":"@kucukkanat/easy-ml","version":"0.1.0","type":"module","exports":"./src/index.ts","scripts":{"dev":"vite playground","build":"vite build playground --base=./","test":"bun test","check":"tsc --noEmit"},"dependencies":{"@huggingface/transformers":"^3.5.0"},"devDependencies":{"vite":"^6.0.0","typescript":"^5.7.0","@types/bun":"latest"}}
