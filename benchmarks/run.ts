@@ -13,6 +13,6 @@ const artifact=model.export();
 const restored=await DecisionModel.load<typeof schema>(artifact,'wasm');
 const a=await model.predict({state:test[0].state}),b=await restored.predict({state:test[0].state});
 if(JSON.stringify(a.answers)!==JSON.stringify(b.answers))throw Error('Artifact roundtrip mismatch');
-const report={base,encoder:models[base],runtime:'wasm/q8',train:train.length,test:test.length,challenge:challenge.length,before:before.metrics,trained:trained.metrics,hard:hard.metrics,losses,artifactBytes:new TextEncoder().encode(artifact).length,elapsedMs:performance.now()-start,roundtrip:true};
+const report={base,encoder:models[base],runtime:'native CPU/q8 (Bun)',train:train.length,test:test.length,challenge:challenge.length,before:before.metrics,trained:trained.metrics,hard:hard.metrics,losses,artifactBytes:new TextEncoder().encode(artifact).length,elapsedMs:performance.now()-start,roundtrip:true};
 console.log(JSON.stringify(report,null,2));
 await Bun.write('benchmark-report.json',JSON.stringify(report,null,2));
