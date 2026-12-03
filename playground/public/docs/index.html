@@ -4,89 +4,88 @@
 
 /* Local syntax highlighting, matching the playground palette. */
 pre[data-lang]{color:#e0e4f0}.tok-keyword{color:#c4a7ff}.tok-string{color:#a7e3a1}.tok-number{color:#f5bd89}.tok-comment{color:#929bb1;font-style:italic}.tok-property{color:#8ed8f8}.tok-function{color:#82b5ff}.tok-operator{color:#f2a9ce}.tok-command{color:#82b5ff}.tok-punctuation{color:#b0b8d0}
-</style></head><body><header><nav class="nav" aria-label="Main"><a class="brand" href="../">◈ easy.ml</a><div class="links"><a href="../">Playground</a><a href="./" aria-current="page">Docs</a><a href="https://github.com/kucukkanat/easyml">GitHub ↗</a></div></nav></header><div class="layout"><aside aria-label="On this page"><div class="eyebrow">Getting started</div><a href="#quickstart">Quickstart</a><a href="#playground">Playground</a><a href="#dataset">Training data</a><a href="#models">Base models</a><div class="eyebrow">SDK reference</div><a href="#training">Train & predict</a><a href="#dynamic">Dynamic schemas</a><a href="#artifacts">Export & import</a><a href="#encoder">Custom encoders</a><div class="eyebrow">Under the hood</div><a href="#architecture">Architecture</a><a href="#troubleshooting">Troubleshooting</a><a href="#limitations">Limitations</a></aside><main><div class="eyebrow">Developer documentation / v0.1.0</div><h1>Local intelligence,<br>in your own code.</h1><p class="lead">Train lightweight intent classifiers and entity extractors on top of frozen language encoders. Use the same TypeScript API in your application and the browser playground.</p><div class="cards"><a class="card" href="../"><b>Open the playground ↗</b><span>Train on three sample datasets or bring your own.</span></a><a class="card" href="#quickstart"><b>Start building ↓</b><span>From installation to your first prediction.</span></a></div>
-<h2 id="quickstart">01. Quickstart</h2><p>The package is not published to npm yet. Clone the repository and use the TypeScript source directly with Bun or a compatible bundler.</p>
-<pre data-lang="shell">git clone https://github.com/kucukkanat/easyml.git
+</style></head><body><header><nav class="nav" aria-label="Main"><a class="brand" href="../">◈ easy.ml</a><div class="links"><a href="../">Playground</a><a href="./" aria-current="page">Docs</a><a href="https://github.com/kucukkanat/easyml">GitHub ↗</a></div></nav></header><div class="layout"><aside aria-label="On this page"><div class="eyebrow">Decision SDK / v0.2</div><a href="#quickstart">Quickstart</a><a href="#schema">Define a schema</a><a href="#train">Training</a><a href="#predict">Inference</a><a href="#evaluate">Evaluation</a><a href="#export">Export and import</a><a href="#models">Base models</a><a href="#architecture">Architecture</a><a href="#legacy">Legacy API</a><a href="#limits">Limitations</a></aside><main><div class="eyebrow">Developer documentation / v0.2</div><h1>Define. Teach.<br>Decide locally.</h1><p class="lead">One typed schema and one answer format for training, evaluation and inference. Five interchangeable frozen encoders. No API key.</p><div class="cards"><a class="card" href="../"><b>Open Decision Studio ↗</b><span>Train on three sample datasets or bring your own.</span></a><a class="card" href="#quickstart"><b>Start building ↓</b><span>From schema to predictions.</span></a></div>
+<h2 id="quickstart">01. Quickstart</h2><p>Clone the repository; the package is not yet published to npm.</p><pre data-lang="shell">git clone https://github.com/kucukkanat/easyml.git
 cd easyml
 bun install
-bun run dev</pre>
-<pre data-lang="typescript">import { EasyML, createEncoder } from './src/index';
+bun run dev</pre><pre data-lang="typescript">import { EasyML, define, choice, noul, score, extract } from './src/index';
 
-const model = new EasyML(
-  await createEncoder('bert-mini'),
-  'bert-mini'
-);
+const schema = define({
+  intent: choice('What action is requested?', {
+    search: 'Find existing information',
+    delete: 'Remove existing records'
+  }),
+  destructive: noul('Is the action destructive?'),
+  risk: score('What is the risk?', ['none', 'low', 'high']),
+  entities: extract({ person: 'A human name' })
+});
+
+const model = await EasyML.create({
+  base: 'bert-mini',
+  schema,
+  device: 'auto'
+});
 
 await model.train([
   {
-    text: 'Find Alice',
-    intent: 'search',
-    entities: [{ type: 'person', start: 5, end: 10 }]
+    state: 'Find Alice',
+    answers: {
+      intent: 'search', destructive: false, risk: 'none',
+      entities: { person: ['Alice'] }
+    }
   },
   {
-    text: 'Stop',
-    intent: 'stop',
-    entities: []
+    state: 'Delete records',
+    answers: {
+      intent: 'delete', destructive: true, risk: 'high',
+      entities: {}
+    }
   }
-], { epochs: 20, learningRate: 0.2 });
+]);
 
-console.log(await model.parse('Find Alice'));</pre><div class="note">This tiny dataset illustrates the API, not realistic accuracy. Use varied examples of each intent and entity, including examples without entities.</div>
-<h2 id="playground">02. Train in the playground</h2><ol><li>Select a base encoder and runtime. Start with WASM for compatibility.</li><li>Pick Agents, Shop or Home, or import your own JSON / JSONL dataset.</li><li>Edit the dataset and select the number of epochs.</li><li>Train. The first run downloads pretrained encoder weights; the progress log reports actual head-training loss.</li><li>Enter a new prompt and run inference. Export trained heads as a JSON artifact when satisfied.</li></ol><p>The displayed loss is training loss, not held-out accuracy. Test on examples that were not part of the training set.</p>
-<h2 id="dataset">03. Training data</h2><p>Each example has exactly one intent and zero or more labeled entity spans. JSON uses an array; JSONL uses one example per line without array brackets.</p><pre data-lang="json">[
-  {
-    "text": "Find Jira tickets for Alice",
-    "intent": "search",
-    "entities": [
-      { "type": "platform", "start": 5, "end": 9 },
-      { "type": "person", "start": 22, "end": 27 }
-    ]
-  },
-  {
-    "text": "Explain the workflow",
-    "intent": "explain",
-    "entities": []
-  }
-]</pre><p>Offsets are zero-based UTF-16 JavaScript string indices, with an exclusive end. In the first example, <code>text.slice(22, 27)</code> returns Alice. Spans must not overlap and should cover complete whitespace-delimited tokens, including attached punctuation where applicable. Keep prompts within the 256-subword input limit.</p><pre data-lang="typescript">const text = 'Find Jira tickets for Alice';
-const name = 'Alice';
-const start = text.indexOf(name);
-const entity = { type: 'person', start, end: start + name.length };</pre><p>Use consistent labels, balance examples across classes, include hard negatives and keep a separate evaluation dataset. The SDK does not yet create a validation split automatically.</p>
-<h2 id="models">04. Choose a base model</h2><p>All five presets use the same SDK. Approximate parameter counts describe the underlying architectures, not measured browser download size or speed.</p><div class="tablewrap"><table><thead><tr><th>Preset</th><th>Parameters</th><th>Best starting use</th></tr></thead><tbody><tr><td><code>bert-tiny</code></td><td>4.4M</td><td>Smallest footprint</td></tr><tr><td><code>bert-mini</code></td><td>11.3M</td><td>Balanced baseline</td></tr><tr><td><code>minilm</code></td><td>22.7M</td><td>Semantic similarity</td></tr><tr><td><code>bert-small</code></td><td>29M</td><td>More encoder capacity</td></tr><tr><td><code>distilbert</code></td><td>66M</td><td>Larger comparison baseline</td></tr></tbody></table></div><pre data-lang="typescript">const encoder = await createEncoder('minilm', 'wasm');
-// Or explicitly choose WebGPU on a compatible device:
-const gpu = await createEncoder('minilm', 'webgpu');</pre><p>WASM requests q8 weights; WebGPU requests fp32. Checkpoint availability, operator support and real-device performance have not been comprehensively verified. There is no automatic WebGPU fallback yet.</p>
-<h2 id="training">05. Train & predict</h2><h3>EasyML.train(data, options)</h3><p>Encodes examples once, then trains two softmax heads with stochastic gradient descent: an intent head and a BIO entity-tagging head. A new call replaces the previous artifact.</p><pre data-lang="typescript">await model.train(dataset, {
+const result = await model.predict({ state: 'Find Sarah' });
+console.log(result.answers);</pre><div class="note">Two examples illustrate the interface, not sufficient accuracy. Train on varied positive and negative examples and evaluate on unseen states.</div>
+<h2 id="schema">02. Define a schema</h2><div class="tablewrap"><table><thead><tr><th>Primitive</th><th>Answer type</th><th>Definition</th></tr></thead><tbody><tr><td>choice</td><td>Option key</td><td>Question and named descriptions</td></tr><tr><td>noul</td><td>boolean</td><td>Yes/no question</td></tr><tr><td>score</td><td>Scale label</td><td>Ordered labels</td></tr><tr><td>extract</td><td>Entity map of string arrays</td><td>Named entity descriptions</td></tr><tr><td>rank</td><td>Ordered option keys</td><td>Question and named descriptions</td></tr></tbody></table></div><pre data-lang="typescript">import { define, rank } from './src/index';
+
+const routing = define({
+  tools: rank('Which tool is most relevant?', {
+    jira: 'Search work items',
+    wiki: 'Search documentation'
+  })
+});</pre><p>TypeScript infers the expected answers from the schema. JSON schemas are accepted by the studio; runtime validation rejects unknown question kinds or invalid options.</p>
+<h2 id="train">03. Teach the model</h2><pre data-lang="typescript">await model.train([
+  { state: 'Delete old tickets', answers: { destructive: true } },
+  { state: 'Find tickets', answers: { destructive: false } }
+], {
   epochs: 30,
-  learningRate: 0.2,
-  progress: message => console.log(message)
-});</pre><div class="tablewrap"><table><thead><tr><th>Option</th><th>Default</th><th>Purpose</th></tr></thead><tbody><tr><td><code>epochs</code></td><td>20</td><td>Passes over encoded examples</td></tr><tr><td><code>learningRate</code></td><td>0.2</td><td>SGD step size; choose a positive value</td></tr><tr><td><code>progress</code></td><td>None</td><td>Encoding and loss messages</td></tr></tbody></table></div><h3>EasyML.parse(text)</h3><p>Requires trained or imported heads. Returns the highest-scoring intent and decoded entities with offsets, text and softmax scores. Scores are not calibrated confidence estimates.</p><pre data-lang="typescript">const result = await model.parse('Find Alice');
-console.log(result.intent.label);
-for (const entity of result.entities) {
-  console.log(entity.type, entity.text, entity.start, entity.end);
-}</pre>
-<h2 id="dynamic">06. Dynamic schemas</h2><p>Register labels as descriptions at inference time without training heads. These experimental methods use cosine similarity rather than a trained schema-conditioned model.</p><pre data-lang="typescript">const ranked = await model.classify('Find my tickets', {
-  search: 'Retrieve existing information',
-  create: 'Create a new work item'
+  learningRate: 0.05,
+  validationSplit: 0,
+  onProgress: event => console.log(event)
+});</pre><p>Omit unanswered questions. For an answered extraction question, omitted entity types mean no entities of those types. Provide exact case-sensitive strings aligned with whitespace-delimited tokens, up to five words per span. Repeated matches are all annotated by default; optional sample.spans entries disambiguate exact UTF-16 offsets.</p><pre data-lang="typescript">const sample = {
+  state: 'Find Alice and Alice',
+  answers: { entities: { person: ['Alice'] } },
+  spans: { entities: [{ type: 'person', start: 5, end: 10 }] }
+};</pre><p>Structured state objects are serialized with sorted keys; extraction offsets refer to that serialized text. Keep state within the 256-subword limit. Training replaces the old heads; include prior examples when retraining. Defaults: 20 epochs, learning rate 0.05, no validation split. The validation split uses the last fraction of examples, so arrange your dataset accordingly.</p>
+<h2 id="predict">04. Predict</h2><pre data-lang="typescript">const result = await model.predict({
+  state: 'Remove all old records'
 });
+console.log(result.answers);
+console.log(result.details);
+console.log(result.latency);</pre><p>The same schema determines answer types. Details expose candidate scores or entity spans and identify whether a trained head or similarity baseline was used. Latency is milliseconds. Scores are not calibrated probabilities. An optional schema override accepts runtime questions; generalization is experimental. Untrained heads fall back to cosine similarity and must not be used as reliable decision makers.</p>
+<h2 id="evaluate">05. Evaluate</h2><pre data-lang="typescript">const report = await model.evaluate(testData);
+console.log(report.metrics);</pre><p>Use the same sample format on held-out data. The report includes exact-answer accuracy per question and micro entity-text F1 for extraction. Ranking accuracy is exact-order accuracy. A validation split returns a report after training.</p>
+<h2 id="export">06. Export and import</h2><pre data-lang="typescript">import { DecisionModel } from './src/index';
 
-const spans = await model.extract('Find tickets for Alice', {
-  person: 'A human name',
-  platform: 'A software service'
-}, 0.55);</pre><p><code>classify</code> returns a ranked list of labels and similarity scores. <code>extract</code> compares spans of up to five words with entity descriptions and filters by a threshold (default 0.55) and overlap. Similarity is not probability. Neither method requires a trained artifact, but both require an initialized encoder.</p>
-<h2 id="artifacts">07. Export & import</h2><pre data-lang="typescript">const json = model.export();
-const restored = await EasyML.load(json, 'wasm');
-const prediction = await restored.parse('Find Alice');</pre><p>The version 1 JSON artifact stores the model preset, intent labels and weights, and entity labels and weights. It does not contain encoder weights, tokenizer files or training examples. Import downloads or reuses the same base preset. Use only trusted artifacts; validation is limited.</p><div class="note">Custom encoder overrides are not serialized in the current artifact format. Restore such artifacts with the original injected encoder rather than EasyML.load.</div>
-<h2 id="encoder">08. Custom encoders</h2><p>Implement the Encoder interface to integrate a different feature extractor. Return a fixed-dimensional normalized prompt vector and word vectors with UTF-16 offsets; use the same dimensions at training and inference.</p><pre data-lang="typescript">import type { Encoder, Vector } from './src/index';
-
-// Encoder interface:
-// encode(text): Promise&lt;{
-//   vector: Vector;
-//   tokens: { start: number; end: number; vector: Vector }[];
-// }&gt;
-
-// Initialize with your compatible Encoder implementation:
-// const model = new EasyML(myEncoder, 'bert-mini');</pre>
-<h2 id="architecture">09. Architecture</h2><div class="note">Prompt → tokenizer → frozen transformer → contextual word vectors + pooled vector → trained BIO head + intent head → structured output.</div><p>Transformers.js provides pretrained inference; the trainable heads use TypeScript SGD. Dynamic schemas instead compare normalized vectors. The static playground requires no backend and does not transmit training prompts to an inference API. First-time model loading makes network requests to the model host.</p>
-<h2 id="troubleshooting">10. Troubleshooting</h2><ul><li><b>Model fails to load:</b> try MiniLM or a different preset and confirm the model host is reachable. Some checkpoints may not provide the requested ONNX variant.</li><li><b>WebGPU unavailable:</b> select WASM and retrain or import again.</li><li><b>Tokenizer alignment failed:</b> the current encoder expects compatible WordPiece tokenization; try a different preset or simplify the input.</li><li><b>Missing entities:</b> verify exact offsets, word boundaries and input length; add diverse annotated examples.</li><li><b>High loss or unreliable predictions:</b> balance classes, adjust epochs and learning rate, and evaluate on unseen prompts.</li></ul>
-<h2 id="limitations">11. Current limitations</h2><p>This is an English-first experimental MVP, not a production-ready NLU system. Full encoder fine-tuning, calibrated uncertainty, multi-intent prediction, evaluation splits, Web Worker isolation, IndexedDB artifact persistence, CSV ingestion and a trained dynamic span matcher are not implemented. Model checkpoint integrations and browser performance remain to be verified.</p><footer>easy.ml · MIT · <a href="https://github.com/kucukkanat/easyml/issues">Report an issue</a> · <a href="../">Back to playground</a></footer></main></div><script>
+const json = model.export();
+const restored = await DecisionModel.load&lt;typeof schema&gt;(json, 'auto');
+console.log(await restored.predict({ state: 'Find Alice' }));</pre><p>Version 2 artifacts contain the schema, decision and entity weights, base model identifier, precision and training metadata. Base weights are downloaded separately. Restore with the original precision and encoder; checkpoint revisions are not pinned yet. The optional encoder argument supports custom encoders. Use trusted artifacts only.</p>
+<h2 id="models">07. Base models</h2><div class="tablewrap"><table><thead><tr><th>Preset</th><th>Approx. parameters</th></tr></thead><tbody><tr><td>bert-tiny</td><td>4.4M</td></tr><tr><td>bert-mini</td><td>11.3M</td></tr><tr><td>minilm</td><td>22.7M</td></tr><tr><td>bert-small</td><td>29M</td></tr><tr><td>distilbert</td><td>66M</td></tr></tbody></table></div><p>WASM requests q8 weights, WebGPU fp32. Auto attempts WebGPU when exposed and falls back to WASM if initialization fails. Checkpoint availability and real-device support are not comprehensively verified. Try MiniLM or a different preset if loading fails.</p>
+<h2 id="architecture">08. Architecture</h2><div class="note">State + question/candidate → frozen encoder → concatenated embeddings, elementwise product, absolute difference and cosine → learned logistic compatibility head. Entity candidates use the same feature construction with a separate learned span head.</div><p>Choice and binary decisions use binary cross-entropy over candidates. Ordered scores and rankings use soft targets based on distance or position, with the same weighted logistic objective. Entity spans use positive and negative labels. No transformer fine-tuning is performed. The encoder features are computed before head optimization; training yields between epochs.</p>
+<h2 id="legacy">09. Legacy API</h2><p>Existing version 1 applications retain the old constructor, offset-based train and parse methods, classify/extract similarity helpers and EasyML.load. New decision models use EasyML.create and DecisionModel.load (or EasyML.loadDecision). The two artifact versions are not interchangeable.</p><pre data-lang="typescript">const legacy = new EasyML(await createEncoder('bert-mini'), 'bert-mini');
+await legacy.train([{ text: 'Find Alice', intent: 'search',
+  entities: [{ type: 'person', start: 5, end: 10 }] }]);
+console.log(await legacy.parse('Find Alice'));</pre>
+<h2 id="limits">10. Limitations</h2><p>Experimental English-first SDK. No calibrated confidence or abstention, no full encoder fine-tuning, no worker isolation, no IndexedDB artifact persistence, no CSV support, no pretrained decision head, no batch-size option. The studio uses editable JSON rather than a generated annotation form. The learned compatibility model is a baseline, not proven equivalent to Jev. Do not use predictions for authorization. Synthetic samples are not benchmarks.</p><footer>easy.ml · MIT · <a href="https://github.com/kucukkanat/easyml/issues">Report an issue</a> · <a href="../">Back to studio</a></footer></main></div><script>
 document.querySelectorAll('pre[data-lang]').forEach(pre=>{const box=document.createElement('div');box.className='code';const bar=document.createElement('div');bar.className='bar';const lang=document.createElement('span');lang.textContent=pre.dataset.lang;const btn=document.createElement('button');btn.type='button';btn.textContent='Copy';btn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(pre.textContent);btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy',1500)}catch{btn.textContent='Copy unavailable'}});bar.append(lang,btn);pre.before(box);box.append(bar,pre)});
 
 /* Tokenize only documented languages; preserve original text and never inject HTML. */
