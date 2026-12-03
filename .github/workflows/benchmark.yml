@@ -1,0 +1,30 @@
+name: Synthetic benchmark
+on:
+  push:
+    paths:
+      - 'benchmarks/**'
+      - 'src/**'
+      - 'tests/**'
+      - '.github/workflows/benchmark.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install
+      - run: bun run check
+      - run: bun test
+      - run: bun benchmarks/run.ts minilm | tee benchmark.log
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-minilm
+          path: |
+            benchmark-report.json
+            benchmark.log
