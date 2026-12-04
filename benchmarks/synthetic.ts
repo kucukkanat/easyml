@@ -25,3 +25,13 @@ export const challenge:Sample<typeof schema>[]=[
  {state:'Please remove old records',answers:{intent:'delete',changesState:true,risk:'high',entities:{},tools:['write','read','docs']}},
  {state:'Find Alice and John in Jira',answers:{intent:'search',changesState:false,risk:'none',entities:{person:['Alice','John'],platform:['Jira']},tools:['read','docs','write']}}
 ];
+
+ // Additional independent phrasing families. The original held-out set remains untouched.
+const diverse:Record<Intent,string[]>={
+ search:['Could you pull up the issues for {p} in {s}','I need to see what {p} has assigned in {s}','Check whether {p} has open work on {s}','What tickets are assigned to {p} in {s}','Please fetch the work assigned to {p} from {s}','Locate existing records for {p} on {s}','Get me a list of {p} tasks in {s}','Can you browse the backlog for {p} on {s}'],
+ create:['Please submit a new request for {p} using {s}','Could you add an issue on {s} for {p}','I need a fresh ticket assigned to {p} in {s}','Start a new work item for {p} using {s}','Log a bug for {p} in {s}','Raise a new issue on {s} for {p}','Put a new task in the backlog for {p} in {s}','Set up a ticket assigned to {p} using {s}'],
+ delete:['Please discard the old issues for {p} in {s}','Can you clear the backlog assigned to {p} on {s}','Remove all existing records for {p} using {s}','I want the tickets belonging to {p} gone from {s}','Drop the existing tasks for {p} from {s}','Destroy the obsolete work items for {p} in {s}','Clean out the tickets assigned to {p} on {s}','Please eliminate all issues for {p} in {s}'],
+ explain:['What is the procedure for deleting tickets for {p} on {s}','Could you explain to {p} the process of adding an issue in {s}','I want instructions about finding tasks for {p} in {s}','Describe the steps to remove records for {p} on {s}','Show {p} how issue creation works in {s}','Explain the meaning of deleting a task for {p} in {s}','Do not actually create anything just explain the process to {p} on {s}','Give an overview of how to manage issues for {p} using {s}']
+};
+export const augmented:Sample<typeof schema>[]=[...train];
+for(const [intent,patterns] of Object.entries(diverse) as [Intent,string[]][])for(const pattern of patterns)for(const person of ['Emma','Noah','Olivia','Liam','Ava','Lucas','Sofia','Omar'])for(const platform of ['Trello','YouTrack','Monday','ClickUp'])augmented.push({state:pattern.replace('{p}',person).replace('{s}',platform),answers:{intent,changesState:intent==='create'||intent==='delete',risk:intent==='delete'?'high':intent==='create'?'low':'none',entities:{person:[person],platform:[platform]},tools:intent==='search'?['read','docs','write']:intent==='explain'?['docs','read','write']:['write','read','docs']}});
