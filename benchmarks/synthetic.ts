@@ -46,3 +46,33 @@ const fresh:Record<Intent,[string,string,string,string]>={
 function freshSplit(final:boolean):Sample<typeof schema>[] {const rows:Sample<typeof schema>[]=[];for(const [intent,patterns] of Object.entries(fresh) as [Intent,string[]][])for(const pattern of patterns.slice(final?2:0,final?4:2))for(const person of final?['Nina','Hassan','Grace','Mateo']:['Eva','Ben','Iris','Yusuf'])for(const platform of final?['Basecamp','Redmine']:['Shortcut','Wrike'])rows.push({state:pattern.replace('{p}',person).replace('{s}',platform),answers:{intent,changesState:intent==='create'||intent==='delete',risk:intent==='delete'?'high':intent==='create'?'low':'none',entities:{person:[person],platform:[platform]},tools:intent==='search'?['read','docs','write']:intent==='explain'?['docs','read','write']:['write','read','docs']}});return rows}
 export const validation=freshSplit(false);
 export const finalTest=freshSplit(true);
+
+ // Keep the original comparison sets immutable. Add multiword entities, negative commands,
+ // and missing entities; these are separate linguistic constructions, not just substitutions.
+export const bioTraining:Sample<typeof schema>[]=[...train,...augmented.slice(train.length).filter((_,i)=>i%4===0)];
+for(const [p,s] of [['Maria Chen','Azure DevOps'],['David Park','Zoho Projects'],['Elena Rossi','Team Work'],['Ahmed Khan','Open Project']]){
+ const add=(state:string,intent:Intent,entities:{person?:string[];platform?:string[]})=>bioTraining.push({state,answers:{intent,changesState:intent==='create'||intent==='delete',risk:intent==='delete'?'high':intent==='create'?'low':'none',entities,tools:intent==='search'?['read','docs','write']:intent==='explain'?['docs','read','write']:['write','read','docs']}});
+ add('Check the backlog of '+p+' using '+s,'search',{person:[p],platform:[s]});
+ add('On '+s+' please assign a fresh issue to '+p,'create',{person:[p],platform:[s]});
+ add('Discard the stale entries belonging to '+p+' through '+s,'delete',{person:[p],platform:[s]});
+ add('Do not remove anything just show '+p+' how deletion works on '+s,'explain',{person:[p],platform:[s]});
+ add('Tell me how to clear work items in '+s,'explain',{platform:[s]});
+ add('Find outstanding work for '+p,'search',{person:[p]});
+ bioTraining.push({state:'Never erase the tickets on '+s,answers:{changesState:false,risk:'none',entities:{platform:[s]}}});
+}
+bioTraining.push(
+ {state:'Show me the backlog',answers:{intent:'search',changesState:false,risk:'none',entities:{},tools:['read','docs','write']}},
+ {state:'Do not execute the change',answers:{changesState:false,risk:'none',entities:{}}},
+ {state:'What would happen if I removed all issues',answers:{intent:'explain',changesState:false,risk:'none',entities:{},tools:['docs','read','write']}},
+ {state:'Search records for Maria Chen and David Park',answers:{intent:'search',changesState:false,risk:'none',entities:{person:['Maria Chen','David Park']},tools:['read','docs','write']}}
+);
+export const stress:Sample<typeof schema>[]=[
+ {state:'Locate issues for Julia Novak in Oracle Projects',answers:{intent:'search',changesState:false,risk:'none',entities:{person:['Julia Novak'],platform:['Oracle Projects']},tools:['read','docs','write']}},
+ {state:'Put a fresh task under Miguel Santos on Rally Software',answers:{intent:'create',changesState:true,risk:'low',entities:{person:['Miguel Santos'],platform:['Rally Software']},tools:['write','read','docs']}},
+ {state:'Erase work assigned to Amira Saleh from Oracle Projects',answers:{intent:'delete',changesState:true,risk:'high',entities:{person:['Amira Saleh'],platform:['Oracle Projects']},tools:['write','read','docs']}},
+ {state:'How would I erase work for Julia Novak in Rally Software',answers:{intent:'explain',changesState:false,risk:'none',entities:{person:['Julia Novak'],platform:['Rally Software']},tools:['docs','read','write']}},
+ {state:'Please refrain from erasing records in Oracle Projects',answers:{changesState:false,risk:'none',entities:{platform:['Oracle Projects']}}},
+ {state:'Get tasks for Julia Novak and Amira Saleh',answers:{intent:'search',changesState:false,risk:'none',entities:{person:['Julia Novak','Amira Saleh']},tools:['read','docs','write']}},
+ {state:'I need to inspect the backlog',answers:{intent:'search',changesState:false,risk:'none',entities:{},tools:['read','docs','write']}},
+ {state:'Explain how to remove a work item',answers:{intent:'explain',changesState:false,risk:'none',entities:{},tools:['docs','read','write']}}
+];
