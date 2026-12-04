@@ -3,7 +3,7 @@ import {unit,dot,type Encoder,type Vector} from './index';
 export type CompatibilityMode='bi'|'cross';
 export type Candidate={label:string;description:string};
 export type CompatibilityGroup={kind:string;question:string;state:string;options:Candidate[];order:string[]};
-export type CompatibilityArtifact={mode:CompatibilityMode;heads:Record<string,Classifier>};
+export type CompatibilityArtifact={mode:CompatibilityMode;modes?:Record<string,CompatibilityMode>;heads:Record<string,Classifier>};
 export type Embed=(text:string)=>Promise<Vector>;
 export const candidateText=(question:string,c:Candidate)=>'Question: '+question+' Candidate: '+c.description;
 export async function candidateFeatures(mode:CompatibilityMode,embed:Embed,state:string,question:string,c:Candidate):Promise<Vector>{
@@ -23,7 +23,7 @@ export async function trainCompatibility(groups:CompatibilityGroup[],embed:Embed
 }
 export async function rankCompatibility(artifact:CompatibilityArtifact,kind:string,embed:Embed,state:string,question:string,options:Candidate[]){
  const head=artifact.heads[kind];if(!head)return undefined;
- const vectors=await Promise.all(options.map(c=>candidateFeatures(artifact.mode,embed,state,question,c))),win=head.labels.indexOf('win');
+ const vectors=await Promise.all(options.map(c=>candidateFeatures(artifact.modes?.[kind]??artifact.mode,embed,state,question,c))),win=head.labels.indexOf('win');
  const p=(v:Vector)=>win<0?0:classifyHead(head,v)[win];
  if(kind==='rank'){const totals=options.map(()=>0);for(let i=0;i<options.length;i++)for(let j=i+1;j<options.length;j++){const v=difference(vectors[i],vectors[j]),prob=(p(v)+1-p(v.map(x=>-x)))/2;totals[i]+=prob;totals[j]+=1-prob}return options.map((c,i)=>({label:c.label,score:totals[i]/Math.max(1,options.length-1)})).sort((a,b)=>b.score-a.score)}
  return options.map((c,i)=>({label:c.label,score:p(vectors[i])})).sort((a,b)=>b.score-a.score);
