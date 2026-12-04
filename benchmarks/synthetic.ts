@@ -49,7 +49,7 @@ export const finalTest=freshSplit(true);
 
  // Keep the original comparison sets immutable. Add multiword entities, negative commands,
  // and missing entities; these are separate linguistic constructions, not just substitutions.
-export const bioTraining:Sample<typeof schema>[]=[...train,...augmented.slice(train.length).filter((_,i)=>i%4===0)];
+export const bioTraining:Sample<typeof schema>[]=[...train,...augmented.slice(train.length).filter((_,i)=>(Math.floor(i/4)+i%4)%4===0)];
 for(const [p,s] of [['Maria Chen','Azure DevOps'],['David Park','Zoho Projects'],['Elena Rossi','Team Work'],['Ahmed Khan','Open Project']]){
  const add=(state:string,intent:Intent,entities:{person?:string[];platform?:string[]})=>bioTraining.push({state,answers:{intent,changesState:intent==='create'||intent==='delete',risk:intent==='delete'?'high':intent==='create'?'low':'none',entities,tools:intent==='search'?['read','docs','write']:intent==='explain'?['docs','read','write']:['write','read','docs']}});
  add('Check the backlog of '+p+' using '+s,'search',{person:[p],platform:[s]});
