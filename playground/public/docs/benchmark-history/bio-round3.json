@@ -1,0 +1,518 @@
+{
+  "iteration": "Round 3 · BIO initial sample",
+  "runId": 47236447415,
+  "base": "minilm",
+  "runtime": "native CPU/q8 (Bun)",
+  "runs": [
+    {
+      "name": "MLP control",
+      "train": 192,
+      "epochs": 20,
+      "validation": {
+        "intent": {
+          "accuracy": 0.65625,
+          "samples": 64
+        },
+        "changesState": {
+          "accuracy": 0.78125,
+          "samples": 64
+        },
+        "risk": {
+          "accuracy": 0.75,
+          "samples": 64
+        },
+        "entities": {
+          "accuracy": 0.0625,
+          "f1": 0.49261083743842365,
+          "samples": 64
+        },
+        "tools": {
+          "accuracy": 0.609375,
+          "samples": 64
+        }
+      },
+      "trained": {
+        "intent": {
+          "accuracy": 0.734375,
+          "samples": 64
+        },
+        "changesState": {
+          "accuracy": 0.84375,
+          "samples": 64
+        },
+        "risk": {
+          "accuracy": 0.84375,
+          "samples": 64
+        },
+        "entities": {
+          "accuracy": 0.453125,
+          "f1": 0.7407407407407407,
+          "samples": 64
+        },
+        "tools": {
+          "accuracy": 0.765625,
+          "samples": 64
+        }
+      },
+      "final": {
+        "intent": {
+          "accuracy": 0.828125,
+          "samples": 64
+        },
+        "changesState": {
+          "accuracy": 0.921875,
+          "samples": 64
+        },
+        "risk": {
+          "accuracy": 0.84375,
+          "samples": 64
+        },
+        "entities": {
+          "accuracy": 0,
+          "f1": 0.509090909090909,
+          "samples": 64
+        },
+        "tools": {
+          "accuracy": 0.890625,
+          "samples": 64
+        }
+      },
+      "hard": {
+        "changesState": {
+          "accuracy": 0.6,
+          "samples": 5
+        },
+        "risk": {
+          "accuracy": 0.6,
+          "samples": 5
+        },
+        "entities": {
+          "accuracy": 1,
+          "f1": 1,
+          "samples": 5
+        },
+        "intent": {
+          "accuracy": 0.75,
+          "samples": 4
+        },
+        "tools": {
+          "accuracy": 0.75,
+          "samples": 4
+        }
+      },
+      "stress": {
+        "intent": {
+          "accuracy": 0.42857142857142855,
+          "samples": 7
+        },
+        "changesState": {
+          "accuracy": 0.75,
+          "samples": 8
+        },
+        "risk": {
+          "accuracy": 0.75,
+          "samples": 8
+        },
+        "entities": {
+          "accuracy": 0.25,
+          "f1": 0.2608695652173913,
+          "samples": 8
+        },
+        "tools": {
+          "accuracy": 0.42857142857142855,
+          "samples": 7
+        }
+      },
+      "artifactBytes": 1349556,
+      "elapsedMs": 7801.876251
+    },
+    {
+      "name": "BIO original",
+      "train": 192,
+      "epochs": 12,
+      "validation": {
+        "intent": {
+          "accuracy": 0.65625,
+          "samples": 64
+        },
+        "changesState": {
+          "accuracy": 0.78125,
+          "samples": 64
+        },
+        "risk": {
+          "accuracy": 0.75,
+          "samples": 64
+        },
+        "entities": {
+          "accuracy": 0.578125,
+          "f1": 0.8416666666666667,
+          "samples": 64
+        },
+        "tools": {
+          "accuracy": 0.609375,
+          "samples": 64
+        }
+      },
+      "trained": {
+        "intent": {
+          "accuracy": 0.734375,
+          "samples": 64
+        },
+        "changesState": {
+          "accuracy": 0.84375,
+          "samples": 64
+        },
+        "risk": {
+          "accuracy": 0.828125,
+          "samples": 64
+        },
+        "entities": {
+          "accuracy": 0.328125,
+          "f1": 0.7257383966244726,
+          "samples": 64
+        },
+        "tools": {
+          "accuracy": 0.765625,
+          "samples": 64
+        }
+      },
+      "final": {
+        "intent": {
+          "accuracy": 0.828125,
+          "samples": 64
+        },
+        "changesState": {
+          "accuracy": 0.921875,
+          "samples": 64
+        },
+        "risk": {
+          "accuracy": 0.84375,
+          "samples": 64
+        },
+        "entities": {
+          "accuracy": 0,
+          "f1": 0.5,
+          "samples": 64
+        },
+        "tools": {
+          "accuracy": 0.84375,
+          "samples": 64
+        }
+      },
+      "hard": {
+        "changesState": {
+          "accuracy": 0.6,
+          "samples": 5
+        },
+        "risk": {
+          "accuracy": 0.6,
+          "samples": 5
+        },
+        "entities": {
+          "accuracy": 1,
+          "f1": 1,
+          "samples": 5
+        },
+        "intent": {
+          "accuracy": 0.75,
+          "samples": 4
+        },
+        "tools": {
+          "accuracy": 0.75,
+          "samples": 4
+        }
+      },
+      "stress": {
+        "intent": {
+          "accuracy": 0.42857142857142855,
+          "samples": 7
+        },
+        "changesState": {
+          "accuracy": 0.75,
+          "samples": 8
+        },
+        "risk": {
+          "accuracy": 0.75,
+          "samples": 8
+        },
+        "entities": {
+          "accuracy": 0.25,
+          "f1": 0,
+          "samples": 8
+        },
+        "tools": {
+          "accuracy": 0.42857142857142855,
+          "samples": 7
+        }
+      },
+      "transitionStrength": 0,
+      "artifactBytes": 1869949,
+      "elapsedMs": 8179.146025
+    },
+    {
+      "name": "BIO diverse + hard cases",
+      "train": 480,
+      "epochs": 12,
+      "validation": {
+        "intent": {
+          "accuracy": 0.65625,
+          "samples": 64
+        },
+        "changesState": {
+          "accuracy": 0.78125,
+          "samples": 64
+        },
+        "risk": {
+          "accuracy": 0.8125,
+          "samples": 64
+        },
+        "entities": {
+          "accuracy": 0.703125,
+          "f1": 0.9037656903765691,
+          "samples": 64
+        },
+        "tools": {
+          "accuracy": 0.703125,
+          "samples": 64
+        }
+      },
+      "trained": {
+        "intent": {
+          "accuracy": 0.859375,
+          "samples": 64
+        },
+        "changesState": {
+          "accuracy": 0.84375,
+          "samples": 64
+        },
+        "risk": {
+          "accuracy": 0.796875,
+          "samples": 64
+        },
+        "entities": {
+          "accuracy": 0.515625,
+          "f1": 0.8362068965517241,
+          "samples": 64
+        },
+        "tools": {
+          "accuracy": 0.875,
+          "samples": 64
+        }
+      },
+      "final": {
+        "intent": {
+          "accuracy": 0.984375,
+          "samples": 64
+        },
+        "changesState": {
+          "accuracy": 0.9375,
+          "samples": 64
+        },
+        "risk": {
+          "accuracy": 0.96875,
+          "samples": 64
+        },
+        "entities": {
+          "accuracy": 0.609375,
+          "f1": 0.8046875,
+          "samples": 64
+        },
+        "tools": {
+          "accuracy": 1,
+          "samples": 64
+        }
+      },
+      "hard": {
+        "changesState": {
+          "accuracy": 1,
+          "samples": 5
+        },
+        "risk": {
+          "accuracy": 1,
+          "samples": 5
+        },
+        "entities": {
+          "accuracy": 1,
+          "f1": 1,
+          "samples": 5
+        },
+        "intent": {
+          "accuracy": 1,
+          "samples": 4
+        },
+        "tools": {
+          "accuracy": 1,
+          "samples": 4
+        }
+      },
+      "stress": {
+        "intent": {
+          "accuracy": 0.8571428571428571,
+          "samples": 7
+        },
+        "changesState": {
+          "accuracy": 0.875,
+          "samples": 8
+        },
+        "risk": {
+          "accuracy": 0.875,
+          "samples": 8
+        },
+        "entities": {
+          "accuracy": 0.75,
+          "f1": 0.8181818181818182,
+          "samples": 8
+        },
+        "tools": {
+          "accuracy": 1,
+          "samples": 7
+        }
+      },
+      "transitionStrength": 0.7,
+      "artifactBytes": 1868649,
+      "elapsedMs": 23933.238015999996
+    }
+  ],
+  "selected": {
+    "name": "Validation-selected BIO iteration",
+    "best": {
+      "intent": {
+        "score": 0.65625,
+        "name": "MLP control"
+      },
+      "changesState": {
+        "score": 0.78125,
+        "name": "MLP control"
+      },
+      "risk": {
+        "score": 0.8125,
+        "name": "BIO diverse + hard cases"
+      },
+      "entities": {
+        "score": 0.9037656903765691,
+        "name": "BIO diverse + hard cases"
+      },
+      "tools": {
+        "score": 0.703125,
+        "name": "BIO diverse + hard cases"
+      }
+    },
+    "validation": {
+      "intent": {
+        "accuracy": 0.65625,
+        "samples": 64
+      },
+      "changesState": {
+        "accuracy": 0.78125,
+        "samples": 64
+      },
+      "risk": {
+        "accuracy": 0.8125,
+        "samples": 64
+      },
+      "entities": {
+        "accuracy": 0.703125,
+        "f1": 0.9037656903765691,
+        "samples": 64
+      },
+      "tools": {
+        "accuracy": 0.703125,
+        "samples": 64
+      }
+    },
+    "trained": {
+      "intent": {
+        "accuracy": 0.734375,
+        "samples": 64
+      },
+      "changesState": {
+        "accuracy": 0.84375,
+        "samples": 64
+      },
+      "risk": {
+        "accuracy": 0.796875,
+        "samples": 64
+      },
+      "entities": {
+        "accuracy": 0.515625,
+        "f1": 0.8362068965517241,
+        "samples": 64
+      },
+      "tools": {
+        "accuracy": 0.875,
+        "samples": 64
+      }
+    },
+    "final": {
+      "intent": {
+        "accuracy": 0.828125,
+        "samples": 64
+      },
+      "changesState": {
+        "accuracy": 0.921875,
+        "samples": 64
+      },
+      "risk": {
+        "accuracy": 0.96875,
+        "samples": 64
+      },
+      "entities": {
+        "accuracy": 0.609375,
+        "f1": 0.8046875,
+        "samples": 64
+      },
+      "tools": {
+        "accuracy": 1,
+        "samples": 64
+      }
+    },
+    "hard": {
+      "changesState": {
+        "accuracy": 0.6,
+        "samples": 5
+      },
+      "risk": {
+        "accuracy": 1,
+        "samples": 5
+      },
+      "entities": {
+        "accuracy": 1,
+        "f1": 1,
+        "samples": 5
+      },
+      "intent": {
+        "accuracy": 0.75,
+        "samples": 4
+      },
+      "tools": {
+        "accuracy": 1,
+        "samples": 4
+      }
+    },
+    "stress": {
+      "intent": {
+        "accuracy": 0.42857142857142855,
+        "samples": 7
+      },
+      "changesState": {
+        "accuracy": 0.75,
+        "samples": 8
+      },
+      "risk": {
+        "accuracy": 0.875,
+        "samples": 8
+      },
+      "entities": {
+        "accuracy": 0.75,
+        "f1": 0.8181818181818182,
+        "samples": 8
+      },
+      "tools": {
+        "accuracy": 1,
+        "samples": 7
+      }
+    },
+    "artifactBytes": 1869002,
+    "roundtrip": true
+  }
+}
