@@ -1,6 +1,6 @@
 import {EasyML,DecisionModel,models,createEncoder,type ModelName,type Encoder,type DecisionArtifact} from '../src/index';
 import {schema,test,challenge,validation,finalTest,bioTraining,stress} from './synthetic';
-import {dynamicSchema,dynamicTraining,dynamicValidation,dynamicTest,dynamicFinal} from './dynamic';
+import {dynamicSchema,dynamicTraining,dynamicValidation,dynamicTest,dynamicFinal,extraCompatibility} from './dynamic';
 const base=(process.argv[2]||'minilm') as ModelName;
 if(!Object.hasOwn(models,base))throw Error('Unknown base model');
 const start=performance.now(),raw=await createEncoder(base);
@@ -9,12 +9,12 @@ const encoder:Encoder={async encode(text){if(!cache.has(text))cache.set(text,awa
 async function dynamicEval(model:DecisionModel<typeof schema>,data:typeof dynamicTest){const counts:Record<string,{correct:number;total:number}>={};let pairs=0,correctPairs=0;for(const sample of data){const p=await model.predict({state:sample.state,schema:dynamicSchema});for(const [k,gold] of Object.entries(sample.answers)){const t=counts[k]??={correct:0,total:0};t.total++;const actual=(p.answers as Record<string,unknown>)[k];t.correct+=Number(JSON.stringify(actual)===JSON.stringify(gold));if(k==='routing'){const a=actual as string[],b=gold as string[];for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){pairs++;correctPairs+=Number(a.indexOf(b[i])<a.indexOf(b[j]))}}}}return {metrics:Object.fromEntries(Object.entries(counts).map(([k,t])=>[k,{accuracy:t.correct/t.total,samples:t.total}])),pairwiseAccuracy:correctPairs/Math.max(1,pairs)}}
 const runs:unknown[]=[];let combined:DecisionArtifact<typeof schema>|undefined;
 const best:Record<string,{score:number;name:string}>={};const dynamicBest:Record<string,{score:number;name:string}>={};let bestCompatibility:DecisionArtifact<typeof schema>['compatibility'];
-for(const [name,architecture,data,epochs,compatibility] of [
- ['BIO full control','bio',bioTraining,12,undefined],['BIO subset control','bio',dynamicTraining,12,undefined],['Pairwise bi-encoder','bio',dynamicTraining,12,'bi'],['Pairwise cross-encoder','bio',dynamicTraining,12,'cross']
+for(const [name,architecture,data,epochs,compatibility,augment] of [
+ ['BIO full control','bio',bioTraining,12,undefined,false],['Pairwise bi-encoder augmented','bio',dynamicTraining,12,'bi',true],['Pairwise cross-encoder augmented','bio',dynamicTraining,12,'cross',true]
 ] as const){
  const model=await EasyML.create({base,schema,encoder});
  const started=performance.now();
- await model.train(data,{architecture,epochs,learningRate:.05,compatibility});
+ await model.train(data,{architecture,epochs,learningRate:.05,compatibility,compatibilityGroups:augment?extraCompatibility(data):undefined});
  const e=model.artifact?.fixed?.entities;
  if(e?.bio){let bestF1=-1,strength=.35;for(const s of [0,.15,.35,.7,1]){e.transitionStrength=s;const f=(await model.evaluate(validation)).metrics.entities.f1??0;if(f>bestF1){bestF1=f;strength=s}}e.transitionStrength=strength}
  const val=await model.evaluate(validation);
@@ -30,4 +30,4 @@ const artifact=model.export(),restored=await DecisionModel.load<typeof schema>(a
 const a=await model.predict({state:stress[0].state}),b=await restored.predict({state:stress[0].state});
 if(JSON.stringify(a.answers)!==JSON.stringify(b.answers))throw Error('Artifact roundtrip mismatch');
 const selected={name:'Validation-selected compatibility iteration',best,dynamicBest,dynamic:{validation:await dynamicEval(model,dynamicValidation),comparison:await dynamicEval(model,dynamicTest),second:await dynamicEval(model,dynamicFinal)},validation:(await model.evaluate(validation)).metrics,trained:(await model.evaluate(test)).metrics,final:(await model.evaluate(finalTest)).metrics,hard:(await model.evaluate(challenge)).metrics,stress:(await model.evaluate(stress)).metrics,artifactBytes:new TextEncoder().encode(artifact).length,roundtrip:true};
-console.log(JSON.stringify(selected));await Bun.write('benchmark-report.json',JSON.stringify({iteration:'Dynamic compatibility and pairwise ranking',base,encoder:models[base],runtime:'native CPU/q8 (Bun)',runs,selected,elapsedMs:performance.now()-start},null,2));
+console.log(JSON.stringify(selected));await Bun.write('benchmark-report.json',JSON.stringify({iteration:'Round 4b · paraphrased compatibility training',base,encoder:models[base],runtime:'native CPU/q8 (Bun)',runs,selected,elapsedMs:performance.now()-start},null,2));
