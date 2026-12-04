@@ -15,4 +15,4 @@ export function dynamicData(data:Sample<typeof schema>[]):Sample<typeof dynamicS
 }
 export const dynamicValidation=dynamicData(validation),dynamicTest=dynamicData(test),dynamicFinal=dynamicData(finalTest);
 // Smaller balanced training subset for expensive joint encoding; include the same hard cases for both modes.
-export const dynamicTraining=bioTraining.filter((_,i)=>i>=448||i%4===0);
+export const dynamicTraining=bioTraining.filter((_,i)=>i>=448||(Math.floor(i/4)+i%4)%4===0);
