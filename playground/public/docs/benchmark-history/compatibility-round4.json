@@ -1,0 +1,967 @@
+{
+  "iteration": "Round 4 · initial dynamic compatibility",
+  "runId": 47238242193,
+  "base": "minilm",
+  "runtime": "native CPU/q8 (Bun)",
+  "runs": [
+    {
+      "name": "BIO full control",
+      "dynamic": {
+        "validation": {
+          "metrics": {
+            "action": {
+              "accuracy": 0.4375,
+              "samples": 64
+            },
+            "mutation": {
+              "accuracy": 0.53125,
+              "samples": 64
+            },
+            "severity": {
+              "accuracy": 0.296875,
+              "samples": 64
+            },
+            "routing": {
+              "accuracy": 0.109375,
+              "samples": 64
+            }
+          },
+          "pairwiseAccuracy": 0.7239583333333334
+        },
+        "comparison": {
+          "metrics": {
+            "action": {
+              "accuracy": 0.625,
+              "samples": 64
+            },
+            "mutation": {
+              "accuracy": 0.46875,
+              "samples": 64
+            },
+            "severity": {
+              "accuracy": 0.515625,
+              "samples": 64
+            },
+            "routing": {
+              "accuracy": 0.03125,
+              "samples": 64
+            }
+          },
+          "pairwiseAccuracy": 0.7057291666666666
+        },
+        "second": {
+          "metrics": {
+            "action": {
+              "accuracy": 0.59375,
+              "samples": 64
+            },
+            "mutation": {
+              "accuracy": 0.5,
+              "samples": 64
+            },
+            "severity": {
+              "accuracy": 0.53125,
+              "samples": 64
+            },
+            "routing": {
+              "accuracy": 0.171875,
+              "samples": 64
+            }
+          },
+          "pairwiseAccuracy": 0.7708333333333334
+        }
+      },
+      "train": 480,
+      "epochs": 12,
+      "validation": {
+        "intent": {
+          "accuracy": 0.6875,
+          "samples": 64
+        },
+        "changesState": {
+          "accuracy": 0.796875,
+          "samples": 64
+        },
+        "risk": {
+          "accuracy": 0.828125,
+          "samples": 64
+        },
+        "entities": {
+          "accuracy": 0.953125,
+          "f1": 0.984251968503937,
+          "samples": 64
+        },
+        "tools": {
+          "accuracy": 0.625,
+          "samples": 64
+        }
+      },
+      "trained": {
+        "intent": {
+          "accuracy": 0.828125,
+          "samples": 64
+        },
+        "changesState": {
+          "accuracy": 0.859375,
+          "samples": 64
+        },
+        "risk": {
+          "accuracy": 0.8125,
+          "samples": 64
+        },
+        "entities": {
+          "accuracy": 0.59375,
+          "f1": 0.8782608695652174,
+          "samples": 64
+        },
+        "tools": {
+          "accuracy": 0.859375,
+          "samples": 64
+        }
+      },
+      "final": {
+        "intent": {
+          "accuracy": 0.984375,
+          "samples": 64
+        },
+        "changesState": {
+          "accuracy": 0.921875,
+          "samples": 64
+        },
+        "risk": {
+          "accuracy": 0.96875,
+          "samples": 64
+        },
+        "entities": {
+          "accuracy": 0.78125,
+          "f1": 0.890625,
+          "samples": 64
+        },
+        "tools": {
+          "accuracy": 1,
+          "samples": 64
+        }
+      },
+      "hard": {
+        "changesState": {
+          "accuracy": 0.8,
+          "samples": 5
+        },
+        "risk": {
+          "accuracy": 1,
+          "samples": 5
+        },
+        "entities": {
+          "accuracy": 1,
+          "f1": 1,
+          "samples": 5
+        },
+        "intent": {
+          "accuracy": 1,
+          "samples": 4
+        },
+        "tools": {
+          "accuracy": 1,
+          "samples": 4
+        }
+      },
+      "stress": {
+        "intent": {
+          "accuracy": 1,
+          "samples": 7
+        },
+        "changesState": {
+          "accuracy": 0.875,
+          "samples": 8
+        },
+        "risk": {
+          "accuracy": 0.875,
+          "samples": 8
+        },
+        "entities": {
+          "accuracy": 0.875,
+          "f1": 0.9090909090909091,
+          "samples": 8
+        },
+        "tools": {
+          "accuracy": 1,
+          "samples": 7
+        }
+      },
+      "transitionStrength": 0.15,
+      "artifactBytes": 1869017,
+      "elapsedMs": 32490.916787
+    },
+    {
+      "name": "BIO subset control",
+      "dynamic": {
+        "validation": {
+          "metrics": {
+            "action": {
+              "accuracy": 0.59375,
+              "samples": 64
+            },
+            "mutation": {
+              "accuracy": 0.453125,
+              "samples": 64
+            },
+            "severity": {
+              "accuracy": 0.484375,
+              "samples": 64
+            },
+            "routing": {
+              "accuracy": 0.09375,
+              "samples": 64
+            }
+          },
+          "pairwiseAccuracy": 0.640625
+        },
+        "comparison": {
+          "metrics": {
+            "action": {
+              "accuracy": 0.796875,
+              "samples": 64
+            },
+            "mutation": {
+              "accuracy": 0.5,
+              "samples": 64
+            },
+            "severity": {
+              "accuracy": 0.5,
+              "samples": 64
+            },
+            "routing": {
+              "accuracy": 0.015625,
+              "samples": 64
+            }
+          },
+          "pairwiseAccuracy": 0.5520833333333334
+        },
+        "second": {
+          "metrics": {
+            "action": {
+              "accuracy": 0.625,
+              "samples": 64
+            },
+            "mutation": {
+              "accuracy": 0.453125,
+              "samples": 64
+            },
+            "severity": {
+              "accuracy": 0.515625,
+              "samples": 64
+            },
+            "routing": {
+              "accuracy": 0.15625,
+              "samples": 64
+            }
+          },
+          "pairwiseAccuracy": 0.6666666666666666
+        }
+      },
+      "train": 144,
+      "epochs": 12,
+      "validation": {
+        "intent": {
+          "accuracy": 0.671875,
+          "samples": 64
+        },
+        "changesState": {
+          "accuracy": 0.75,
+          "samples": 64
+        },
+        "risk": {
+          "accuracy": 0.78125,
+          "samples": 64
+        },
+        "entities": {
+          "accuracy": 0.765625,
+          "f1": 0.9344262295081968,
+          "samples": 64
+        },
+        "tools": {
+          "accuracy": 0.59375,
+          "samples": 64
+        }
+      },
+      "trained": {
+        "intent": {
+          "accuracy": 0.84375,
+          "samples": 64
+        },
+        "changesState": {
+          "accuracy": 0.75,
+          "samples": 64
+        },
+        "risk": {
+          "accuracy": 0.78125,
+          "samples": 64
+        },
+        "entities": {
+          "accuracy": 0.578125,
+          "f1": 0.8782608695652174,
+          "samples": 64
+        },
+        "tools": {
+          "accuracy": 0.84375,
+          "samples": 64
+        }
+      },
+      "final": {
+        "intent": {
+          "accuracy": 1,
+          "samples": 64
+        },
+        "changesState": {
+          "accuracy": 0.890625,
+          "samples": 64
+        },
+        "risk": {
+          "accuracy": 0.875,
+          "samples": 64
+        },
+        "entities": {
+          "accuracy": 0.828125,
+          "f1": 0.9105058365758755,
+          "samples": 64
+        },
+        "tools": {
+          "accuracy": 0.984375,
+          "samples": 64
+        }
+      },
+      "hard": {
+        "changesState": {
+          "accuracy": 1,
+          "samples": 5
+        },
+        "risk": {
+          "accuracy": 1,
+          "samples": 5
+        },
+        "entities": {
+          "accuracy": 0.8,
+          "f1": 0.8,
+          "samples": 5
+        },
+        "intent": {
+          "accuracy": 1,
+          "samples": 4
+        },
+        "tools": {
+          "accuracy": 1,
+          "samples": 4
+        }
+      },
+      "stress": {
+        "intent": {
+          "accuracy": 1,
+          "samples": 7
+        },
+        "changesState": {
+          "accuracy": 0.75,
+          "samples": 8
+        },
+        "risk": {
+          "accuracy": 0.875,
+          "samples": 8
+        },
+        "entities": {
+          "accuracy": 0.875,
+          "f1": 0.9090909090909091,
+          "samples": 8
+        },
+        "tools": {
+          "accuracy": 0.8571428571428571,
+          "samples": 7
+        }
+      },
+      "transitionStrength": 0,
+      "artifactBytes": 1870963,
+      "elapsedMs": 9998.665720999998
+    },
+    {
+      "name": "Pairwise bi-encoder",
+      "dynamic": {
+        "validation": {
+          "metrics": {
+            "action": {
+              "accuracy": 0.296875,
+              "samples": 64
+            },
+            "mutation": {
+              "accuracy": 0.515625,
+              "samples": 64
+            },
+            "severity": {
+              "accuracy": 0.25,
+              "samples": 64
+            },
+            "routing": {
+              "accuracy": 0.03125,
+              "samples": 64
+            }
+          },
+          "pairwiseAccuracy": 0.6510416666666666
+        },
+        "comparison": {
+          "metrics": {
+            "action": {
+              "accuracy": 0.15625,
+              "samples": 64
+            },
+            "mutation": {
+              "accuracy": 0.515625,
+              "samples": 64
+            },
+            "severity": {
+              "accuracy": 0.28125,
+              "samples": 64
+            },
+            "routing": {
+              "accuracy": 0.09375,
+              "samples": 64
+            }
+          },
+          "pairwiseAccuracy": 0.5598958333333334
+        },
+        "second": {
+          "metrics": {
+            "action": {
+              "accuracy": 0.1875,
+              "samples": 64
+            },
+            "mutation": {
+              "accuracy": 0.515625,
+              "samples": 64
+            },
+            "severity": {
+              "accuracy": 0.25,
+              "samples": 64
+            },
+            "routing": {
+              "accuracy": 0.15625,
+              "samples": 64
+            }
+          },
+          "pairwiseAccuracy": 0.7682291666666666
+        }
+      },
+      "train": 144,
+      "epochs": 12,
+      "validation": {
+        "intent": {
+          "accuracy": 0.671875,
+          "samples": 64
+        },
+        "changesState": {
+          "accuracy": 0.75,
+          "samples": 64
+        },
+        "risk": {
+          "accuracy": 0.78125,
+          "samples": 64
+        },
+        "entities": {
+          "accuracy": 0.765625,
+          "f1": 0.9344262295081968,
+          "samples": 64
+        },
+        "tools": {
+          "accuracy": 0.46875,
+          "samples": 64
+        }
+      },
+      "trained": {
+        "intent": {
+          "accuracy": 0.84375,
+          "samples": 64
+        },
+        "changesState": {
+          "accuracy": 0.75,
+          "samples": 64
+        },
+        "risk": {
+          "accuracy": 0.78125,
+          "samples": 64
+        },
+        "entities": {
+          "accuracy": 0.578125,
+          "f1": 0.8782608695652174,
+          "samples": 64
+        },
+        "tools": {
+          "accuracy": 0.6875,
+          "samples": 64
+        }
+      },
+      "final": {
+        "intent": {
+          "accuracy": 1,
+          "samples": 64
+        },
+        "changesState": {
+          "accuracy": 0.890625,
+          "samples": 64
+        },
+        "risk": {
+          "accuracy": 0.875,
+          "samples": 64
+        },
+        "entities": {
+          "accuracy": 0.828125,
+          "f1": 0.9105058365758755,
+          "samples": 64
+        },
+        "tools": {
+          "accuracy": 0.515625,
+          "samples": 64
+        }
+      },
+      "hard": {
+        "changesState": {
+          "accuracy": 1,
+          "samples": 5
+        },
+        "risk": {
+          "accuracy": 1,
+          "samples": 5
+        },
+        "entities": {
+          "accuracy": 0.8,
+          "f1": 0.8,
+          "samples": 5
+        },
+        "intent": {
+          "accuracy": 1,
+          "samples": 4
+        },
+        "tools": {
+          "accuracy": 1,
+          "samples": 4
+        }
+      },
+      "stress": {
+        "intent": {
+          "accuracy": 1,
+          "samples": 7
+        },
+        "changesState": {
+          "accuracy": 0.75,
+          "samples": 8
+        },
+        "risk": {
+          "accuracy": 0.875,
+          "samples": 8
+        },
+        "entities": {
+          "accuracy": 0.875,
+          "f1": 0.9090909090909091,
+          "samples": 8
+        },
+        "tools": {
+          "accuracy": 1,
+          "samples": 7
+        }
+      },
+      "transitionStrength": 0,
+      "artifactBytes": 5998625,
+      "elapsedMs": 25890.971422999995
+    },
+    {
+      "name": "Pairwise cross-encoder",
+      "dynamic": {
+        "validation": {
+          "metrics": {
+            "action": {
+              "accuracy": 0.5625,
+              "samples": 64
+            },
+            "mutation": {
+              "accuracy": 0.5,
+              "samples": 64
+            },
+            "severity": {
+              "accuracy": 0.5,
+              "samples": 64
+            },
+            "routing": {
+              "accuracy": 0.015625,
+              "samples": 64
+            }
+          },
+          "pairwiseAccuracy": 0.4088541666666667
+        },
+        "comparison": {
+          "metrics": {
+            "action": {
+              "accuracy": 0.40625,
+              "samples": 64
+            },
+            "mutation": {
+              "accuracy": 0.5,
+              "samples": 64
+            },
+            "severity": {
+              "accuracy": 0.578125,
+              "samples": 64
+            },
+            "routing": {
+              "accuracy": 0.03125,
+              "samples": 64
+            }
+          },
+          "pairwiseAccuracy": 0.4244791666666667
+        },
+        "second": {
+          "metrics": {
+            "action": {
+              "accuracy": 0.46875,
+              "samples": 64
+            },
+            "mutation": {
+              "accuracy": 0.53125,
+              "samples": 64
+            },
+            "severity": {
+              "accuracy": 0.5,
+              "samples": 64
+            },
+            "routing": {
+              "accuracy": 0,
+              "samples": 64
+            }
+          },
+          "pairwiseAccuracy": 0.4010416666666667
+        }
+      },
+      "train": 144,
+      "epochs": 12,
+      "validation": {
+        "intent": {
+          "accuracy": 0.671875,
+          "samples": 64
+        },
+        "changesState": {
+          "accuracy": 0.75,
+          "samples": 64
+        },
+        "risk": {
+          "accuracy": 0.78125,
+          "samples": 64
+        },
+        "entities": {
+          "accuracy": 0.765625,
+          "f1": 0.9344262295081968,
+          "samples": 64
+        },
+        "tools": {
+          "accuracy": 0.296875,
+          "samples": 64
+        }
+      },
+      "trained": {
+        "intent": {
+          "accuracy": 0.84375,
+          "samples": 64
+        },
+        "changesState": {
+          "accuracy": 0.75,
+          "samples": 64
+        },
+        "risk": {
+          "accuracy": 0.78125,
+          "samples": 64
+        },
+        "entities": {
+          "accuracy": 0.578125,
+          "f1": 0.8782608695652174,
+          "samples": 64
+        },
+        "tools": {
+          "accuracy": 0.46875,
+          "samples": 64
+        }
+      },
+      "final": {
+        "intent": {
+          "accuracy": 1,
+          "samples": 64
+        },
+        "changesState": {
+          "accuracy": 0.890625,
+          "samples": 64
+        },
+        "risk": {
+          "accuracy": 0.875,
+          "samples": 64
+        },
+        "entities": {
+          "accuracy": 0.828125,
+          "f1": 0.9105058365758755,
+          "samples": 64
+        },
+        "tools": {
+          "accuracy": 0.4375,
+          "samples": 64
+        }
+      },
+      "hard": {
+        "changesState": {
+          "accuracy": 1,
+          "samples": 5
+        },
+        "risk": {
+          "accuracy": 1,
+          "samples": 5
+        },
+        "entities": {
+          "accuracy": 0.8,
+          "f1": 0.8,
+          "samples": 5
+        },
+        "intent": {
+          "accuracy": 1,
+          "samples": 4
+        },
+        "tools": {
+          "accuracy": 0,
+          "samples": 4
+        }
+      },
+      "stress": {
+        "intent": {
+          "accuracy": 1,
+          "samples": 7
+        },
+        "changesState": {
+          "accuracy": 0.75,
+          "samples": 8
+        },
+        "risk": {
+          "accuracy": 0.875,
+          "samples": 8
+        },
+        "entities": {
+          "accuracy": 0.875,
+          "f1": 0.9090909090909091,
+          "samples": 8
+        },
+        "tools": {
+          "accuracy": 0.14285714285714285,
+          "samples": 7
+        }
+      },
+      "transitionStrength": 0,
+      "artifactBytes": 2893829,
+      "elapsedMs": 26332.676424000005
+    }
+  ],
+  "selected": {
+    "name": "Validation-selected compatibility iteration",
+    "best": {
+      "intent": {
+        "score": 0.6875,
+        "name": "BIO full control"
+      },
+      "changesState": {
+        "score": 0.796875,
+        "name": "BIO full control"
+      },
+      "risk": {
+        "score": 0.828125,
+        "name": "BIO full control"
+      },
+      "entities": {
+        "score": 0.984251968503937,
+        "name": "BIO full control"
+      },
+      "tools": {
+        "score": 0.625,
+        "name": "BIO full control"
+      }
+    },
+    "dynamic": {
+      "validation": {
+        "metrics": {
+          "action": {
+            "accuracy": 0.4375,
+            "samples": 64
+          },
+          "mutation": {
+            "accuracy": 0.53125,
+            "samples": 64
+          },
+          "severity": {
+            "accuracy": 0.296875,
+            "samples": 64
+          },
+          "routing": {
+            "accuracy": 0.109375,
+            "samples": 64
+          }
+        },
+        "pairwiseAccuracy": 0.7239583333333334
+      },
+      "comparison": {
+        "metrics": {
+          "action": {
+            "accuracy": 0.625,
+            "samples": 64
+          },
+          "mutation": {
+            "accuracy": 0.46875,
+            "samples": 64
+          },
+          "severity": {
+            "accuracy": 0.515625,
+            "samples": 64
+          },
+          "routing": {
+            "accuracy": 0.03125,
+            "samples": 64
+          }
+        },
+        "pairwiseAccuracy": 0.7057291666666666
+      },
+      "second": {
+        "metrics": {
+          "action": {
+            "accuracy": 0.59375,
+            "samples": 64
+          },
+          "mutation": {
+            "accuracy": 0.5,
+            "samples": 64
+          },
+          "severity": {
+            "accuracy": 0.53125,
+            "samples": 64
+          },
+          "routing": {
+            "accuracy": 0.171875,
+            "samples": 64
+          }
+        },
+        "pairwiseAccuracy": 0.7708333333333334
+      }
+    },
+    "validation": {
+      "intent": {
+        "accuracy": 0.6875,
+        "samples": 64
+      },
+      "changesState": {
+        "accuracy": 0.796875,
+        "samples": 64
+      },
+      "risk": {
+        "accuracy": 0.828125,
+        "samples": 64
+      },
+      "entities": {
+        "accuracy": 0.953125,
+        "f1": 0.984251968503937,
+        "samples": 64
+      },
+      "tools": {
+        "accuracy": 0.625,
+        "samples": 64
+      }
+    },
+    "trained": {
+      "intent": {
+        "accuracy": 0.828125,
+        "samples": 64
+      },
+      "changesState": {
+        "accuracy": 0.859375,
+        "samples": 64
+      },
+      "risk": {
+        "accuracy": 0.8125,
+        "samples": 64
+      },
+      "entities": {
+        "accuracy": 0.59375,
+        "f1": 0.8782608695652174,
+        "samples": 64
+      },
+      "tools": {
+        "accuracy": 0.859375,
+        "samples": 64
+      }
+    },
+    "final": {
+      "intent": {
+        "accuracy": 0.984375,
+        "samples": 64
+      },
+      "changesState": {
+        "accuracy": 0.921875,
+        "samples": 64
+      },
+      "risk": {
+        "accuracy": 0.96875,
+        "samples": 64
+      },
+      "entities": {
+        "accuracy": 0.78125,
+        "f1": 0.890625,
+        "samples": 64
+      },
+      "tools": {
+        "accuracy": 1,
+        "samples": 64
+      }
+    },
+    "hard": {
+      "changesState": {
+        "accuracy": 0.8,
+        "samples": 5
+      },
+      "risk": {
+        "accuracy": 1,
+        "samples": 5
+      },
+      "entities": {
+        "accuracy": 1,
+        "f1": 1,
+        "samples": 5
+      },
+      "intent": {
+        "accuracy": 1,
+        "samples": 4
+      },
+      "tools": {
+        "accuracy": 1,
+        "samples": 4
+      }
+    },
+    "stress": {
+      "intent": {
+        "accuracy": 1,
+        "samples": 7
+      },
+      "changesState": {
+        "accuracy": 0.875,
+        "samples": 8
+      },
+      "risk": {
+        "accuracy": 0.875,
+        "samples": 8
+      },
+      "entities": {
+        "accuracy": 0.875,
+        "f1": 0.9090909090909091,
+        "samples": 8
+      },
+      "tools": {
+        "accuracy": 1,
+        "samples": 7
+      }
+    },
+    "artifactBytes": 1869017,
+    "roundtrip": true
+  }
+}
