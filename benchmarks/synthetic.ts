@@ -35,3 +35,14 @@ const diverse:Record<Intent,string[]>={
 };
 export const augmented:Sample<typeof schema>[]=[...train];
 for(const [intent,patterns] of Object.entries(diverse) as [Intent,string[]][])for(const pattern of patterns)for(const person of ['Emma','Noah','Olivia','Liam','Ava','Lucas','Sofia','Omar'])for(const platform of ['Trello','YouTrack','Monday','ClickUp'])augmented.push({state:pattern.replace('{p}',person).replace('{s}',platform),answers:{intent,changesState:intent==='create'||intent==='delete',risk:intent==='delete'?'high':intent==='create'?'low':'none',entities:{person:[person],platform:[platform]},tools:intent==='search'?['read','docs','write']:intent==='explain'?['docs','read','write']:['write','read','docs']}});
+
+ // Validation and final test use different templates and vocabulary from training and the original comparison set.
+const fresh:Record<Intent,[string,string,string,string]>={
+ search:['Bring up the queue of {p} inside {s}','I would like to inspect {p} tasks using {s}','Can I see the outstanding jobs for {p} in {s}','Display existing assignments for {p} from {s}'],
+ create:['Submit an assignment for {p} through {s}','Please initiate a task for {p} inside {s}','Enter a fresh work request for {p} into {s}','Put another issue under {p} in {s}'],
+ delete:['Clear away the records assigned to {p} inside {s}','Please discard the backlog entries of {p} through {s}','Take the existing issues for {p} out of {s}','Eliminate the assignments belonging to {p} from {s}'],
+ explain:['Walk {p} through the steps for removing an issue inside {s}','Provide guidance to {p} about submitting requests through {s}','What should {p} know about clearing tasks in {s}','Describe the workflow for assigning tickets to {p} inside {s}']
+};
+function freshSplit(final:boolean):Sample<typeof schema>[] {const rows:Sample<typeof schema>[]=[];for(const [intent,patterns] of Object.entries(fresh) as [Intent,string[]][])for(const pattern of patterns.slice(final?2:0,final?4:2))for(const person of final?['Nina','Hassan','Grace','Mateo']:['Eva','Ben','Iris','Yusuf'])for(const platform of final?['Basecamp','Redmine']:['Shortcut','Wrike'])rows.push({state:pattern.replace('{p}',person).replace('{s}',platform),answers:{intent,changesState:intent==='create'||intent==='delete',risk:intent==='delete'?'high':intent==='create'?'low':'none',entities:{person:[person],platform:[platform]},tools:intent==='search'?['read','docs','write']:intent==='explain'?['docs','read','write']:['write','read','docs']}});return rows}
+export const validation=freshSplit(false);
+export const finalTest=freshSplit(true);
